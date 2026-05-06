@@ -17,6 +17,9 @@ donation_bills/*
 # Frontend generated files
 frontend/node_modules/
 frontend/dist/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
 
 # Keep runtime directories if placeholder files are added later
 !uploads/.gitkeep
