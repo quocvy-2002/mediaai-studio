@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+.venv-xtts/
+
+# Runtime/generated app data
+uploads/*
+outputs/*
+temp/*
+voice_profiles/*
+donation_bills/*
+
+# Frontend generated files
+frontend/node_modules/
+frontend/dist/
+
+# Keep runtime directories if placeholder files are added later
+!uploads/.gitkeep
+!outputs/.gitkeep
+!temp/.gitkeep
+!voice_profiles/.gitkeep
+!donation_bills/.gitkeep
+
+# Local Claude/project working files
+.claude/
+
+# Development/review notes
+PHASE_PROMPTS.md
+PHASE_*_REVIEW.md
+DESIGN.md
+log.md
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ép Chữ Ra Giọng — AI TTS & STT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="navbar-container">
+        <a class="navbar-brand" href="/" aria-label="Về trang chủ">
+          <span class="brand-icon">🎙️</span>
+          <span class="brand-name">Ép Chữ AI</span>
+        </a>
+        <div class="navbar-right">
+          <span class="health-dot" id="health-dot"></span>
+          <span class="health-label" id="health-label">Đang soi server...</span>
+        </div>
+      </div>
+    </nav>
+
+    {% if active_tab == 'home' %}
+    <section class="hero" id="landing-hero">
+      <div class="hero-container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badge-row">
+            <span class="hero-badge">⚡ AI voice studio</span>
+            <span class="hero-badge hero-badge--hot">Gen Z edition</span>
+          </div>
+          <h1 class="hero-title">Ép chữ ra giọng<br /><span class="gradient-text">nghe dính như trend</span></h1>
+          <p class="hero-subtitle">Tạo voice, gỡ băng, clone giọng và nhận donate trong một chiếc web xịn mịn — mở lên là làm content liền.</p>
+          <div class="hero-actions">
+            <button class="btn-primary hero-cta" type="button" onclick="window.location.href='/tts'">🔊 Rặn chữ ngay</button>
+            <button class="btn-secondary hero-cta" type="button" onclick="window.location.href='/donate'">💖 Nuôi server</button>
+          </div>
+          <div class="hero-chip-row">
+            <span class="feature-chip">Không đăng ký</span>
+            <span class="feature-chip">Giọng đa ngôn ngữ</span>
+            <span class="feature-chip">Upload bill donate</span>
+          </div>
+        </div>
+        <div class="hero-showcase" aria-hidden="true">
+          <div class="showcase-orb showcase-orb--one"></div>
+          <div class="showcase-orb showcase-orb--two"></div>
+          <div class="showcase-card showcase-card--main">
+            <span>Now cooking</span>
+            <strong>Text → Voice</strong>
+            <div class="showcase-wave"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="showcase-card showcase-card--mini">🎤 STT ready</div>
+          <div class="showcase-card showcase-card--mini second">🧬 Clone vibe</div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <div class="tab-bar">
+      <div class="tab-bar-container">
+        <button class="tab-btn {% if active_tab == 'tts' %}active{% endif %}" data-tab="tts" id="tab-tts-btn" type="button">🔊 Chữ → Giọng</button>
+        <button class="tab-btn {% if active_tab == 'stt' %}active{% endif %}" data-tab="stt" id="tab-stt-btn" type="button">🎤 Giọng → Chữ</button>
+        <button class="tab-btn {% if active_tab == 'clone' %}active{% endif %}" data-tab="clone" id="tab-clone-btn" type="button">🧬 Nhân bản giọng</button>
+        <button class="tab-btn {% if active_tab == 'donate' %}active{% endif %}" data-tab="donate" id="tab-donate-btn" type="button">💖 Cúng dường</button>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <div class="main-container">
+        <div class="tab-panel {% if active_tab != 'tts' %}hidden{% endif %}" id="panel-tts">
+          <div class="two-col-layout">
+            <div class="col-input">
+              <div class="card-elevated">
+                <h2 class="panel-title">1. Thả chữ vào đây sếp</h2>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="tts-text">Lời dặn dò của sếp</label>
+                  <textarea
+                    class="input-textarea"
+                    id="tts-text"
+                    placeholder="Gõ gì cũng được, AI sẽ rặn chữ thành tiếng cho sếp..."
+                    rows="8"
+                    maxlength="10000"
+                  ></textarea>
+                  <div class="char-counter"><span id="tts-char-count">0</span> / 10.000 ký tự — cứ chill mà gõ</div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label" for="tts-lang">2. Chọn hệ ngôn ngữ</label>
+                    <select class="input-select" id="tts-lang">
+                      <option value="vi">🇻🇳 Tiếng Việt</option>
+                      <option value="en">🇺🇸 English (US)</option>
+                      <option value="en-GB">🇬🇧 English (UK)</option>
+                      <option value="zh">🇨🇳 中文</option>
+                      <option value="ja">🇯🇵 日本語</option>
+                      <option value="ko">🇰🇷 한국어</option>
+                      <option value="fr">🇫🇷 Français</option>
+                      <option value="es">🇪🇸 Español</option>
+                      <option value="de">🇩🇪 Deutsch</option>
+                      <option value="it">🇮🇹 Italiano</option>
+                      <option value="pt">🇧🇷 Português</option>
+                      <option value="th">🇹🇭 ไทย</option>
+                      <option value="id">🇮🇩 Indonesia</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="tts-voice">3. Chọn tone giọng</label>
+                    <select class="input-select" id="tts-voice"></select>
+                  </div>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="tts-style">4. Phong cách muốn đọc</label>
+                  <textarea
+                    class="input-textarea input-textarea--compact"
+                    id="tts-style"
+                    placeholder="Ví dụ: đọc như review TikTok vui vẻ, nhấn mạnh CTA, hơi drama nhưng không quá lố..."
+                    rows="3"
+                    maxlength="300"
+                  ></textarea>
+                  <p class="field-help">Không bắt buộc. Sếp tự mô tả vibe/tone muốn nghe, AI sẽ dùng nó làm hướng đọc.</p>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label">Tốc độ rặn chữ: <span id="tts-rate-val">+0%</span></label>
+                  <input type="range" class="input-range" id="tts-rate" min="-50" max="100" step="5" value="0" />
+                  <div class="slider-hints"><span>Chill</span><span>Vừa đẹp</span><span>Combat</span></div>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label">Độ bay của giọng: <span id="tts-pitch-val">+0Hz</span></label>
+                  <input type="range" class="input-range" id="tts-pitch" min="-50" max="50" step="5" value="0" />
+                  <div class="slider-hints"><span>Trầm ấm</span><span>Ổn áp</span><span>Bay nóc</span></div>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label">Độ to rõ: <span id="tts-vol-val">+0%</span></label>
+                  <input type="range" class="input-range" id="tts-vol" min="-50" max="50" step="5" value="0" />
+                  <div class="slider-hints"><span>Thì thầm</span><span>Vừa tai</span><span>Rõ căng</span></div>
+                </div>
+
+                <button class="btn-primary btn-full" id="tts-submit" type="button" disabled>🔊 Bắt đầu rặn chữ</button>
+              </div>
+            </div>
+
+            <div class="col-output">
+              <div class="card-elevated" id="tts-output-card">
+                <div class="card--placeholder" id="tts-placeholder">
+                  <div class="placeholder-icon">🎵</div>
+                  <p class="placeholder-title">Audio xịn sẽ hiện ở đây</p>
+                  <p class="placeholder-sub">Dán chữ vào rồi bấm "Bắt đầu rặn chữ" nha sếp</p>
+                </div>
+
+                <div class="loading-state hidden" id="tts-loading">
+                  <div class="loading-spinner"></div>
+                  <p class="loading-text">AI đang rặn chữ thành tiếng...</p>
+                  <p class="loading-sub">Chờ xíu nha, server đang gồng SML</p>
+                </div>
+
+                <div class="result-state hidden" id="tts-result">
+                  <h3 class="result-title">✅ Xong kèo, nghe thử đi sếp!</h3>
+                  <div class="badge-row">
+                    <span class="badge badge--blue" id="tts-result-voice">-</span>
+                    <span class="badge badge--gray" id="tts-result-meta">-</span>
+                  </div>
+                  <audio controls id="tts-audio" class="audio-player">Your browser does not support the audio element.</audio>
+                  <div class="action-row">
+                    <a class="btn-primary" id="tts-download-btn" href="#" download>⬇️ Bế MP3 về máy</a>
+                    <button class="btn-secondary" id="tts-copy-btn" type="button">📋 Copy lời thoại</button>
+                    <button class="btn-ghost" id="tts-reset-btn" type="button">🔄 Làm kèo mới</button>
+                  </div>
+                </div>
+
+                <div class="error-state hidden" id="tts-error">
+                  <div class="error-icon">❌</div>
+                  <p class="error-msg" id="tts-error-msg">Ủa lỗi rồi sếp ơi</p>
+                  <button class="btn-secondary" id="tts-error-close" type="button">Làm lại kèo này</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel {% if active_tab != 'stt' %}hidden{% endif %}" id="panel-stt">
+          <div class="two-col-layout">
+            <div class="col-input">
+              <div class="card-elevated">
+                <h2 class="panel-title">Quăng file vào để AI nghe hộ</h2>
+
+                <div class="dropzone" id="stt-dropzone">
+                  <input
+                    type="file"
+                    class="file-input-hidden"
+                    id="stt-file"
+                    accept=".mp3,.mp4,.wav,.m4a,.ogg,.webm,.flac,.mkv,.avi"
+                  />
+
+                  <div class="dropzone-content" id="stt-dropzone-content">
+                    <div class="dropzone-icon">📁</div>
+                    <p class="dropzone-title">Kéo thả file vô đây cho nóng</p>
+                    <p class="dropzone-sub">hoặc thích thì</p>
+                    <button class="btn-secondary" id="stt-browse-btn" type="button">Chọn file liền tay</button>
+                    <p class="dropzone-formats">MP3, MP4, WAV, M4A, OGG, WebM, FLAC, MKV, AVI</p>
+                  </div>
+
+                  <div class="file-selected hidden" id="stt-file-selected">
+                    <div class="file-selected-icon">🎵</div>
+                    <div class="file-selected-info">
+                      <p class="file-selected-name" id="stt-file-name">-</p>
+                      <p class="file-selected-size" id="stt-file-size">-</p>
+                    </div>
+                    <button class="btn-icon" id="stt-file-clear" type="button" title="Xóa file">✕</button>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label" for="stt-model">Độ lực của AI</label>
+                    <select class="input-select" id="stt-model">
+                      <option value="tiny">Tiny (siêu tốc, đọc tạm ổn)</option>
+                      <option value="base" selected>Base (ngon-bổ-nhẹ)</option>
+                      <option value="small">Small (cân kèo ổn áp)</option>
+                      <option value="medium">Medium (nghe kỹ hơn)</option>
+                      <option value="large-v3">Large v3 (try hard độ chính xác)</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="stt-lang">AI đoán tiếng gì?</label>
+                    <select class="input-select" id="stt-lang">
+                      <option value="">Tự bắt bài ngôn ngữ</option>
+                      <option value="vi">Tiếng Việt</option>
+                      <option value="en">English</option>
+                      <option value="zh">中文</option>
+                      <option value="ja">日本語</option>
+                      <option value="ko">한국어</option>
+                      <option value="fr">Français</option>
+                      <option value="es">Español</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label" for="stt-task">Muốn AI làm gì?</label>
+                    <select class="input-select" id="stt-task">
+                      <option value="transcribe">Gỡ băng y chang lời gốc</option>
+                      <option value="translate">Dịch luôn sang tiếng Anh</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="stt-device">Máy chạy bằng gì?</label>
+                    <select class="input-select" id="stt-device">
+                      <option value="cpu">CPU (chậm mà chắc)</option>
+                      <option value="cuda">GPU CUDA (có card thì bay)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button class="btn-primary btn-full" id="stt-submit" type="button" disabled>🎤 Bắt đầu gỡ băng</button>
+              </div>
+            </div>
+
+            <div class="col-output">
+              <div class="card-elevated" id="stt-output-card">
+                <div class="card--placeholder" id="stt-placeholder">
+                  <div class="placeholder-icon">📝</div>
+                  <p class="placeholder-title">Chữ sẽ bung ra ở đây</p>
+                  <p class="placeholder-sub">Upload file rồi bấm "Bắt đầu gỡ băng" nha</p>
+                </div>
+
+                <div class="loading-state hidden" id="stt-loading">
+                  <div class="loading-spinner"></div>
+                  <p class="loading-text">AI đang vểnh tai nghe file...</p>
+                  <p class="loading-sub">File càng dài thì server càng phải gồng nha</p>
+                  <div class="progress-bar-wrap">
+                    <div class="progress-bar-track"><div class="progress-bar-fill"></div></div>
+                    <p class="progress-label">Đang nghe từng chữ...</p>
+                  </div>
+                </div>
+
+                <div class="result-state hidden" id="stt-result">
+                  <h3 class="result-title">✅ Gỡ băng xong, quá mượt!</h3>
+                  <div class="badge-row">
+                    <span class="badge badge--blue" id="stt-result-lang">-</span>
+                    <span class="badge badge--gray" id="stt-result-model">-</span>
+                    <span class="badge badge--green" id="stt-result-duration">-</span>
+                  </div>
+                  <div class="transcript-box"><p id="stt-transcript-text"></p></div>
+                  <div class="action-row">
+                    <a class="btn-primary" id="stt-download-txt" href="#" download="transcript.txt">⬇️ Lấy file TXT</a>
+                    <a class="btn-secondary" id="stt-download-srt" href="#" download="transcript.srt">⬇️ Lấy phụ đề SRT</a>
+                    <button class="btn-ghost" id="stt-copy-btn" type="button">📋 Copy chữ</button>
+                    <button class="btn-ghost" id="stt-reset-btn" type="button">🔄 Gỡ file khác</button>
+                  </div>
+                </div>
+
+                <div class="error-state hidden" id="stt-error">
+                  <div class="error-icon">❌</div>
+                  <p class="error-msg" id="stt-error-msg">File này làm AI hơi lú rồi</p>
+                  <button class="btn-secondary" id="stt-error-close" type="button">Thử kèo khác</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel {% if active_tab != 'clone' %}hidden{% endif %}" id="panel-clone">
+          <div class="two-col-layout">
+            <div class="col-input">
+              <div class="card-elevated">
+                <span class="donate-kicker">Bước 1 · Clone thử trước</span>
+                <h2 class="panel-title">Dán link Drive rồi clone ngay</h2>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="clone-drive-url">Link Drive public chứa giọng mẫu</label>
+                  <input class="input-text" id="clone-drive-url" placeholder="Dán link folder hoặc file audio/video Google Drive public vào đây..." />
+                  <p class="field-help">Bước này nạp mẫu giọng trước. Để tạo audio bằng giọng clone, máy cần có engine clone local như Coqui XTTS hoặc VOICE_CLONE_ENGINE_COMMAND.</p>
+                </div>
+
+                <div class="action-row">
+                  <button class="btn-primary" id="clone-prepare-btn" type="button">🧬 Clone thử giọng này</button>
+                </div>
+              </div>
+
+              <div class="card-elevated clone-profile-card clone-save-card">
+                <span class="donate-kicker">Lưu nếu thấy ưng</span>
+                <h2 class="panel-title">Đặt tên để lần sau khỏi dán link</h2>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label" for="clone-profile-name">Biệt danh cho giọng</label>
+                    <input class="input-text" id="clone-profile-name" placeholder="Ví dụ: Giọng chị đẹp miền Nam" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="clone-profile-notes">Note nhẹ cho dễ nhớ</label>
+                    <input class="input-text" id="clone-profile-notes" placeholder="Ví dụ: dùng cho video review, quảng cáo..." />
+                  </div>
+                </div>
+                <p class="field-help">Nút này chỉ dùng sau khi đã clone thử và thấy giọng ổn áp.</p>
+                <button class="btn-secondary btn-full" id="clone-save-profile-btn" type="button">💾 Lưu giọng này để dùng lại</button>
+              </div>
+            </div>
+
+            <div class="col-output">
+              <div class="card-elevated" id="clone-output-card">
+                <div class="form-field form-field--full">
+                  <span class="donate-kicker">Bước 2 · Tạo audio thử</span>
+                  <label class="form-label" for="clone-saved-profile-select">Chọn giọng đã lưu</label>
+                  <select class="input-select" id="clone-saved-profile-select">
+                    <option value="">Chưa chọn giọng đã lưu</option>
+                  </select>
+                  <p class="field-help">Chọn tên gợi nhớ đã lưu, hệ thống sẽ dùng lại link Drive của giọng đó để nạp mẫu/clone lại khi cần.</p>
+                </div>
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="clone-text">Kịch bản muốn giọng clone đọc</label>
+                  <textarea class="input-textarea" id="clone-text" placeholder="Chọn giọng đã lưu hoặc clone thử từ link Drive, sau đó nhập câu thoại tại đây..." rows="7"></textarea>
+                </div>
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="clone-style">Phong cách giọng đọc</label>
+                  <select class="input-select" id="clone-style">
+                    <option value="natural">Tự nhiên, gần gũi</option>
+                    <option value="energetic">Năng lượng, quảng cáo</option>
+                    <option value="emotional">Cảm xúc, storytelling</option>
+                    <option value="calm">Trầm ấm, chữa lành</option>
+                    <option value="news">Rõ ràng, MC/bản tin</option>
+                    <option value="funny">Vui vẻ, Gen Z</option>
+                  </select>
+                  <p class="field-help">Phong cách giúp định hướng cảm xúc cho engine clone giọng khi tạo audio.</p>
+                </div>
+                <button class="btn-primary btn-full" id="clone-generate-btn" type="button">🔊 Tạo text-to-voice bằng giọng clone</button>
+
+                <div class="card--placeholder clone-state" id="clone-placeholder">
+                  <div class="placeholder-icon">🧬</div>
+                  <p class="placeholder-title">Chưa có giọng clone sẵn sàng</p>
+                  <p class="placeholder-sub">Dán link Drive, bấm “Clone thử giọng này”, nghe thấy ổn rồi mới lưu lại.</p>
+                </div>
+
+                <div class="loading-state hidden clone-state" id="clone-loading">
+                  <div class="loading-spinner"></div>
+                  <p class="loading-text">AI đang clone hoặc sản xuất giọng...</p>
+                  <p class="loading-sub">Nếu đang clone profile, hệ thống sẽ nạp mẫu trước rồi mới cho tạo audio.</p>
+                </div>
+
+                <div class="result-state hidden clone-state" id="clone-result">
+                  <h3 class="result-title">✅ Clone giọng xong, nghe có cháy không!</h3>
+                  <div class="badge-row">
+                    <span class="badge badge--blue" id="clone-result-profile">-</span>
+                    <span class="badge badge--gray" id="clone-result-meta">-</span>
+                  </div>
+                  <audio controls id="clone-audio" class="audio-player">Your browser does not support the audio element.</audio>
+                  <div class="action-row">
+                    <a class="btn-primary" id="clone-download-btn" href="#" download>⬇️ Bế audio về máy</a>
+                  </div>
+                </div>
+
+                <div class="error-state hidden clone-state" id="clone-error">
+                  <div class="error-icon">⚠️</div>
+                  <p class="error-msg" id="clone-error-msg">Giọng clone chưa chịu xuất hiện</p>
+                  <button class="btn-secondary" id="clone-error-close" type="button">Đóng drama</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel {% if active_tab != 'donate' %}hidden{% endif %}" id="panel-donate">
+          <div class="two-col-layout donate-layout">
+            <div class="col-input">
+              <div class="card-elevated donate-card">
+                <div class="donate-hero-mini">
+                  <span class="donate-kicker">Daddy mode</span>
+                  <h2 class="panel-title">Cúng dường cho server đỡ gồng</h2>
+                  <p class="placeholder-sub">Nếu web hữu ích, sếp có thể gửi chút năng lượng để AD nuôi server tiếp tục rặn chữ.</p>
+                </div>
+
+                <div class="vietqr-card">
+                  <div class="vietqr-box">
+                    <img class="vietqr-image" src="/static/images/qrcuatoi-cropped.jpg" alt="QR cúng dường Vietcombank" />
+                  </div>
+                  <div class="bank-info">
+                    <p class="bank-label">STK</p>
+                    <p class="bank-value">7918254966</p>
+                    <p class="bank-label">BANK</p>
+                    <p class="bank-value">Vietcombank</p>
+                    <p class="bank-label">Chủ tài khoản</p>
+                    <p class="bank-value">Quốc Nguyễn Đức</p>
+                  </div>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="donate-message">Lời nhắn nhủ đến sếp...</label>
+                  <textarea class="input-textarea donate-textarea" id="donate-message" placeholder="Ví dụ: Web ngon quá, chúc AD mạnh khỏe..." rows="4"></textarea>
+                </div>
+
+                <div class="donate-upload" id="donate-bill-zone">
+                  <input type="file" class="file-input-hidden" id="donate-bill" accept=".jpg,.jpeg,.png,.webp" />
+                  <div class="dropzone-content" id="donate-bill-empty">
+                    <div class="dropzone-icon">🧾</div>
+                    <p class="dropzone-title">Tải ảnh bill</p>
+                    <p class="dropzone-formats">JPG, PNG, WebP · tối đa 5MB</p>
+                  </div>
+                  <div class="file-selected hidden" id="donate-bill-selected">
+                    <div class="file-selected-icon">🧾</div>
+                    <div class="file-selected-info">
+                      <p class="file-selected-name" id="donate-bill-name">-</p>
+                      <p class="file-selected-size" id="donate-bill-size">-</p>
+                    </div>
+                    <button class="btn-icon" id="donate-bill-clear" type="button" title="Xóa bill">✕</button>
+                  </div>
+                </div>
+
+                <button class="btn-primary btn-full" id="donate-submit" type="button">💖 Xác nhận cúng dường</button>
+              </div>
+            </div>
+
+            <div class="col-output">
+              <div class="card-elevated" id="donate-output-card">
+                <h2 class="panel-title">Vinh danh những vị thần cúng dường</h2>
+
+                <div class="donor-podium">
+                  <div class="donor-podium-card rank-2">
+                    <span class="rank-label">Rank 2</span>
+                    <strong>Trung Luong</strong>
+                    <span class="amount-badge">200,000 đ</span>
+                  </div>
+                  <div class="donor-podium-card rank-1">
+                    <span class="rank-label">Rank 1 · KING</span>
+                    <strong>Emery</strong>
+                    <span class="amount-badge">500,000 đ</span>
+                  </div>
+                  <div class="donor-podium-card rank-3">
+                    <span class="rank-label">Rank 3</span>
+                    <strong>Thanh Phung Phan</strong>
+                    <span class="amount-badge">100,000 đ</span>
+                  </div>
+                </div>
+
+                <div class="loading-state hidden" id="donate-loading">
+                  <div class="loading-spinner"></div>
+                  <p class="loading-text">Đang gửi bill cho AD...</p>
+                  <p class="loading-sub">Chờ xíu nha sếp, server đang nhận tín hiệu yêu thương.</p>
+                </div>
+
+                <div class="result-state hidden" id="donate-result">
+                  <h3 class="result-title">✅ Cảm ơn sếp, bill đã bay về AD!</h3>
+                  <p class="placeholder-sub" id="donate-result-msg">AD sẽ check và vinh danh sớm.</p>
+                </div>
+
+                <div class="error-state hidden" id="donate-error">
+                  <div class="error-icon">⚠️</div>
+                  <p class="error-msg" id="donate-error-msg">Bill chưa gửi được</p>
+                  <button class="btn-secondary" id="donate-error-close" type="button">Đóng drama</button>
+                </div>
+
+                <div class="donor-list">
+                  <h3 class="result-title">Danh sách nối tiếp</h3>
+                  <div class="donor-row"><span>Hạng 4</span><strong>Thuan Nguyenkhac</strong><em>5/5/2026</em><b>+100,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 5</span><strong>Luu Binh</strong><em>4/5/2026</em><b>+100,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 6</span><strong>Nam Tran</strong><em>4/5/2026 · Donate</em><b>+100,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 7</span><strong>Khánh Huỳnh Văn</strong><em>Cảm ơn team, chúc team nhiều sức khỏe</em><b>+100,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 8</span><strong>Hạ Du (hadidu)</strong><em>Giọng hay quá sếp, mong sớm ra bản thương mại</em><b>+100,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 9</span><strong>Điềm Nguyễn</strong><em>cố lên các sếp</em><b>+100,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 10</span><strong>Minh Đặng</strong><em>1/5/2026</em><b>+100,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 11</span><strong>Nguyễn Thành Long</strong><em>Chúc chú Nam nghỉ lễ vui vẻ</em><b>+100,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 12</span><strong>Sáng Nguyễn Văn</strong><em>Up mãi cái bill toàn lỗi</em><b>+50,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 13</span><strong>Đức Mai</strong><em>Góp tý gió nhỏ cho sếp ^^</em><b>+50,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 14</span><strong>Autumn</strong><em>Lil Autumn</em><b>+20,000đ</b></div>
+                  <div class="donor-row"><span>Hạng 15</span><strong>Tân Vũ Văn</strong><em>của ít lòng vòng nhé ae</em><b>+10,000đ</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-container">
+        <p class="footer-text">Ép Chữ AI — Powered by Edge TTS, Faster Whisper & một chiếc server đang gồng</p>
+      </div>
+    </footer>
+
+    <div class="qr-drop-overlay hidden" id="qr-drop-overlay" aria-hidden="true">
+      <div class="qr-drop-card" id="qr-drop-card" role="dialog" aria-modal="true" aria-labelledby="qr-drop-title">
+        <div class="qr-rope" aria-hidden="true"></div>
+        <div class="qr-drop-content">
+          <span class="donate-kicker">Server vừa gồng xong</span>
+          <h2 class="panel-title" id="qr-drop-title">Bồi bổ chút đi người anh em</h2>
+          <p class="placeholder-sub">Tôi làm việc cũng hơi căng rồi đấy, quét QR tiếp sức cho web chạy mượt hơn nha.</p>
+          <img class="qr-drop-image" src="/static/images/qrcuatoi-cropped.jpg" alt="QR cúng dường Vietcombank" />
+          <button class="btn-secondary btn-full" id="qr-drop-close" type="button">Tiếp tục đi, mày mới làm có xíu</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__ACTIVE_TAB__ = "{{ active_tab }}";
+    </script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

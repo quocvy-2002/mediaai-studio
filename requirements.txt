@@ -1,0 +1,15 @@
+fastapi==0.117.1
+uvicorn[standard]==0.36.0
+jinja2==3.1.6
+python-multipart==0.0.20
+faster-whisper==1.2.0
+edge-tts==7.2.8
+gdown==6.0.0
+
+# Optional local XTTS voice-clone engine dependencies.
+# Recommended: install these in a separate Python 3.10 virtual environment.
+# For NVIDIA CUDA acceleration, install torch/torchaudio from the PyTorch CUDA index as shown in README.md.
+TTS==0.22.0
+transformers==4.40.2
+tokenizers==0.19.1
+networkx==2.8.8
